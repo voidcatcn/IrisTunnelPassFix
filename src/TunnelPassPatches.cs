@@ -39,14 +39,17 @@ namespace IrisTunnelPassFix
                 return false;
             }
 
-            MethodInfo execute = AccessTools.Method(passType, "Execute");
+            // 不能用 AccessTools.Method(passType, "Execute")：
+            // 它会连基类 CustomPass 一起搜索，基类也有 Execute，导致 AmbiguousMatchException。
+            // 这里只枚举本类型声明的方法，精确锁定 override。
+            MethodInfo execute = FindDeclaredMethod(passType, "Execute");
             if (execute == null)
             {
                 Mod.Log.Warn("未找到 UndergroundPass.Execute，补丁未安装。");
                 return false;
             }
 
-            s_SanitizeFlags = AccessTools.Method(typeof(FixState), "SanitizeFlags");
+            s_SanitizeFlags = typeof(FixState).GetMethod("SanitizeFlags", BindingFlags.Static | BindingFlags.NonPublic);
             if (s_SanitizeFlags == null)
             {
                 Mod.Log.Error("无法定位 SanitizeFlags，补丁未安装。");
@@ -66,6 +69,18 @@ namespace IrisTunnelPassFix
             return true;
         }
 
+        private static MethodInfo FindDeclaredMethod(Type type, string name)
+        {
+            MethodInfo[] methods = type.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+            foreach (MethodInfo method in methods)
+            {
+                if (method.Name == name)
+                {
+                    return method;
+                }
+            }
+            return null;
+        }
         private static void PatchContourGetter(Harmony harmony)
         {
             Type viewType = AccessTools.TypeByName(ViewTypeName);
@@ -75,7 +90,7 @@ namespace IrisTunnelPassFix
                 return;
             }
 
-            PropertyInfo prop = viewType.GetProperty("contourLinesOn", BindingFlags.Public | BindingFlags.Instance);
+            PropertyInfo prop = viewType.GetProperty("contourLinesOn", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
             MethodInfo getter = prop == null ? null : prop.GetGetMethod(false);
             if (getter == null)
             {
@@ -167,3 +182,5 @@ namespace IrisTunnelPassFix
         }
     }
 }
+
+
