@@ -20,7 +20,7 @@ namespace IrisTunnelPassFix
         internal const int FadeNearSurface = 2;
         internal const int EmphasizeCustomColor = 4;
 
-        private static int s_Mode = (int)FixMode.Lossless;
+        private static int s_Mode = (int)FixMode.Disabled;
 
         internal static volatile bool SuppressContour;
         internal static int Switches;
@@ -65,4 +65,5 @@ namespace IrisTunnelPassFix
         }
     }
 }
+
 

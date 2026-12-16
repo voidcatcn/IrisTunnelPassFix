@@ -87,12 +87,12 @@
 
 ### 4. F8 快捷键 / Hotkey
 
-按 `F8` 循环切换三种模式（由 `GameSystemBase` 在 `SystemUpdatePhase.MainLoop` 每帧监听，支持旧版 Input 与新版 Input System）：
+按 `F8` 循环切换三种模式（由 `GameSystemBase` 在 `SystemUpdatePhase.MainLoop` 每帧监听，支持旧版 Input 与新版 Input System）。**默认模式为「完全禁用通道」**（实机确认可消除 Iris Xe 黄屏）；「无损修复」为实验模式：
 
 | 顺序 | 模式 | 说明 |
 |---|---|---|
-| 1 | **无损修复模式**（默认） | 保留隧道/地铁/管网几何，屏蔽等高线 Compute 与 `FadeCameraColor` |
-| 2 | **完全禁用通道模式** | `Execute` 前缀直接返回 `false`，整个地下 Pass 跳过 |
+| 1 | **完全禁用通道模式**（默认，Iris Xe 已知可用） | `Execute` 前缀直接返回 `false`，整个地下 Pass 跳过，消除黄屏 |
+| 2 | **无损修复模式**（实验） | 保留隧道/地铁/管网几何，屏蔽等高线 Compute 与 `FadeCameraColor`（Iris Xe 上仍可能黄屏） |
 | 3 | **原生模式** | 不干预游戏渲染，用于对比验证 |
 
 日志通过 `Colossal.Logging.LogManager.GetLogger("IrisTunnelPassFix")` 输出，记录加载、补丁状态、模式切换与跳过次数（节流）。
@@ -160,3 +160,4 @@ utility networks remain visible. Press `F8` to cycle Lossless / Disabled / Nativ
 ## License
 
 Mozilla Public License 2.0 — see [LICENSE](LICENSE).
+
