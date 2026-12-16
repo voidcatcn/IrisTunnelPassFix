@@ -1,0 +1,23 @@
+# 构建产物 / 二进制
+dist/
+lib/
+tools/
+*.dll
+*.exe
+*.pdb
+*.nupkg
+*.zip
+*.cache
+*.obj
+
+# IDE / 系统
+.vs/
+.idea/
+*.user
+*.suo
+Thumbs.db
+Desktop.ini
+
+# 日志 / 临时
+*.log
+*.tmp
