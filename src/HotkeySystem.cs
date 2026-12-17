@@ -17,6 +17,8 @@ namespace IrisTunnelPassFix
 
         protected override void OnUpdate()
         {
+            // 在主线程确保覆盖材质已创建，渲染回调中不创建任何 UnityEngine.Object。
+            TunnelPassPatches.EnsureMaterials();
 
             bool pressed = ReadLegacyInput();
             if (!pressed)
@@ -63,5 +65,3 @@ namespace IrisTunnelPassFix
         }
     }
 }
-
-

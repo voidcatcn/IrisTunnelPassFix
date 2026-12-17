@@ -11,18 +11,13 @@ namespace IrisTunnelPassFix
     }
 
     /// <summary>
-    /// 全局修复状态。渲染线程与更新线程都会访问，字段使用 volatile / Interlocked。
+    /// 全局修复状态。渲染线程与更新线程都会访问，字段使用 Thread.VolatileRead / Interlocked。
+    /// 默认保持“完全禁用通道”，这是已经实机确认不会黄屏的保守基线。
     /// </summary>
     internal static class FixState
     {
-        // Game.Rendering.UndergroundPass/ComputeFlags 的真实枚举值（反编译得出）
-        internal const int FadeCameraColor = 1;
-        internal const int FadeNearSurface = 2;
-        internal const int EmphasizeCustomColor = 4;
-
         private static int s_Mode = (int)FixMode.Disabled;
 
-        internal static volatile bool SuppressContour;
         internal static int Switches;
 
         internal static FixMode Mode
@@ -30,25 +25,29 @@ namespace IrisTunnelPassFix
             get { return (FixMode)Thread.VolatileRead(ref s_Mode); }
         }
 
+        /// <summary>
+        /// F8 循环：完全禁用 -> 安全直绘 -> 原生 -> 完全禁用。
+        /// 从默认的禁用状态按一次即可进入修复模式，不必先经过可能黄屏的原生模式。
+        /// </summary>
         internal static FixMode Cycle()
         {
-            int next = (Thread.VolatileRead(ref s_Mode) + 1) % 3;
-            Interlocked.Exchange(ref s_Mode, next);
-            Interlocked.Increment(ref Switches);
-            return (FixMode)next;
-        }
-
-        /// <summary>
-        /// 由 Transpiler 注入到 Execute 的 ldc.i4.5 之后。
-        /// 无损模式只裁掉 FadeCameraColor，保留 EmphasizeCustomColor。
-        /// </summary>
-        internal static int SanitizeFlags(int flags)
-        {
-            if (s_Mode == (int)FixMode.Lossless)
+            FixMode next;
+            switch (Mode)
             {
-                return flags & ~FadeCameraColor;
+                case FixMode.Disabled:
+                    next = FixMode.Lossless;
+                    break;
+                case FixMode.Lossless:
+                    next = FixMode.Native;
+                    break;
+                default:
+                    next = FixMode.Disabled;
+                    break;
             }
-            return flags;
+
+            Interlocked.Exchange(ref s_Mode, (int)next);
+            Interlocked.Increment(ref Switches);
+            return next;
         }
 
         internal static string Describe(FixMode mode)
@@ -56,14 +55,12 @@ namespace IrisTunnelPassFix
             switch (mode)
             {
                 case FixMode.Lossless:
-                    return "无损修复模式（保留隧道/地铁/管网几何，仅屏蔽等高线 Compute 与全屏颜色衰减）";
+                    return "安全直绘模式（绕过原生 Compute，使用去光照覆盖材质分色重绘地下隧道/地铁/管网）";
                 case FixMode.Disabled:
-                    return "完全禁用通道模式（跳过整个 UndergroundPass.Execute）";
+                    return "完全禁用通道模式（跳过整个 UndergroundPass.Execute，消除黄屏）";
                 default:
-                    return "原生模式（不干预游戏渲染）";
+                    return "原生模式（不干预游戏渲染，可能触发黄屏，仅用于对比验证）";
             }
         }
     }
 }
-
-

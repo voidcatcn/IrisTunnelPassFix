@@ -8,8 +8,9 @@ namespace IrisTunnelPassFix
 {
     /// <summary>
     /// IrisTunnelPassFix 入口。
-    /// 针对 Intel Iris Xe / DX12 下建造模式白屏/黄屏的“无损”兼容性修复：
-    /// 保留地下隧道、地铁与管网的几何可见性，仅拦截引发全屏 NaN 溢出的全屏 Compute 分支。
+    /// 针对 Intel Iris Xe / D3D11 下建造模式白屏/黄屏的兼容性修复：
+    /// 默认完全禁用 UndergroundPass；可用 F8 切到安全直绘模式，
+    /// 绕开原生 Compute，用去光照覆盖材质分色重绘地下隧道/地铁/管网。
     /// </summary>
     public sealed class Mod : IMod
     {
@@ -36,9 +37,10 @@ namespace IrisTunnelPassFix
             {
                 m_Harmony = new Harmony(TunnelPassPatches.Id);
                 TunnelPassPatches.Apply(m_Harmony);
+                TunnelPassPatches.EnsureMaterials();
 
                 updateSystem.UpdateAt<HotkeySystem>(SystemUpdatePhase.MainLoop);
-                Log.Info("F8 热键系统已注册（MainLoop 阶段）。按 F8 循环切换模式。");
+                Log.Info("F8 热键系统已注册（MainLoop 阶段）。循环顺序：完全禁用 -> 安全直绘 -> 原生。");
             }
             catch (Exception ex)
             {

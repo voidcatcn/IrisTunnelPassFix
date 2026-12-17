@@ -11,6 +11,8 @@ $refs = @(
     "$managed\Colossal.Logging.dll",
     "$managed\Colossal.Core.dll",
     "$managed\Unity.Entities.dll",
+    "$managed\Unity.RenderPipelines.Core.Runtime.dll",
+    "$managed\Unity.RenderPipelines.HighDefinition.Runtime.dll",
     "$managed\UnityEngine.CoreModule.dll",
     "$managed\UnityEngine.InputLegacyModule.dll",
     "$managed\Unity.InputSystem.dll",
@@ -26,6 +28,3 @@ if ($LASTEXITCODE -ne 0) { Write-Host "编译失败 exit=$LASTEXITCODE"; exit $L
 Copy-Item -LiteralPath "$root\lib\0Harmony.dll" -Destination "$root\dist\0Harmony.dll" -Force
 Write-Host "编译成功: $root\dist\IrisTunnelPassFix.dll"
 Get-ChildItem -LiteralPath "dist" | Select-Object Name,Length
-
-
-
